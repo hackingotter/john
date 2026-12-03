@@ -24,11 +24,59 @@
  * The underlying mathematical formulas are NOT copyrighted.
  */
 
+/*
+ * New default circuits by hackingotter (des-sboxes-lop3), 2026
+ *
+ * Gate counts: 23 18 20 15 21 22 21 18 (Total: 158)
+ * Average: 19.75
+ * With output accumulation: 179 operations
+ * A final two-input gate with no other users can accumulate its output
+ * in the same LUT by taking the previous output as an additional input.
+ *
+ * This C source code representation is
+ * Copyright (c) 2026 hackingotter
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted.
+ */
+
+#define XOROUT \
+	vxor(*out1, *out1, x1); \
+	vxor(*out2, *out2, x2); \
+	vxor(*out3, *out3, x3); \
+	vxor(*out4, *out4, x4);
+
 MAYBE_INLINE static void
 s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 23 gates by Sovyn Y. */
+#if 1 /* 23 gates by hackingotter */
+	vtype t0 = vlut3(a6, a1, a4, 0x76);
+	vtype t1 = vlut3(a3, a6, t0, 0x92);
+	vtype t2 = vlut3(a6, a1, a3, 0x9e);
+	vtype t3 = vlut3(a4, t0, t2, 0x59);
+	vtype t4 = vlut3(t1, t3, a2, 0x78);
+	vtype t5 = vlut3(a2, a5, t4, 0x1e);
+	vtype t6 = vlut3(a6, t4, t3, 0x52);
+	vtype t7 = vlut3(t3, t6, t5, 0xe9);
+	vtype t8 = vlut3(a3, t7, t3, 0x49);
+	vtype t9 = vlut3(t6, t4, t0, 0xdc);
+	vtype t10 = vlut3(a5, t0, a1, 0x1b);
+	vtype t11 = vlut3(t3, t7, t0, 0x48);
+	vtype t12 = vlut3(t9, t9, a5, 0x44);
+	vtype x3 = vlut3(t5, t3, t9, 0x69);
+	vxor(*out3, *out3, x3);
+	vtype t13 = vlut3(t11, t9, t10, 0x29);
+	vtype t14 = vlut3(a1, a5, t8, 0x73);
+	vtype t15 = vlut3(a2, t12, t7, 0x72);
+	vtype t16 = vlut3(t15, t0, t14, 0x9a);
+	vtype t17 = vlut3(x3, t16, t12, 0x1a);
+	*out2 = vlut3(*out2, t17, t6, 0x96);
+	vtype t18 = vlut3(t0, t16, t10, 0x86);
+	vtype x4 = vlut3(t7, t18, t6, 0x9e);
+	vxor(*out4, *out4, x4);
+	*out1 = vlut3(*out1, t14, t13, 0x96);
+#elif 0 /* 23 gates by Sovyn Y. */
 	vtype t0  = vlut3( a3,  a2,  a1, 0x29);
 	vtype t1  = vlut3( a6,  a5,  t0, 0x96);
 	vtype t2  = vlut3( a6,  a5,  a1, 0x35);
@@ -52,6 +100,7 @@ s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t17 = vlut3( t8, t12, t16, 0xda);
 	vtype t18 = vlut3( a6,  t4, t15, 0x81);
 	vtype x3  = vlut3(t14, t17, t18, 0xe3);
+	XOROUT
 #else /* 25 gates by DeepLearningJohnDoe */
 	vtype xAA55AA5500550055 = vlut3(a1, a4, a6, 0xC1);
 	vtype xA55AA55AF0F5F0F5 = vlut3(a3, a6, xAA55AA5500550055, 0x9E);
@@ -78,20 +127,37 @@ s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype x5555555540044004 = vlut3(a1, a6, x084C084CB77BB77B, 0x70);
 	vtype xAFB4AFB4BF5BBF5B = vlut3(x5F5F5F5FA5A5A5A5, xA51EA51E50E050E0, x5555555540044004, 0x97);
 	vtype x1 = vlut3(a5, x94D894D86B686B68, xAFB4AFB4BF5BBF5B, 0x6C);
-#endif
-#define XOROUT \
-	vxor(*out1, *out1, x1); \
-	vxor(*out2, *out2, x2); \
-	vxor(*out3, *out3, x3); \
-	vxor(*out4, *out4, x4);
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 22 gates by Sovyn Y. */
+#if 1 /* 18 gates by hackingotter */
+	vtype t0 = vlut3(a6, a2, a1, 0x97);
+	vtype t1 = vlut3(a5, a2, t0, 0x6c);
+	vtype t2 = vlut3(a6, t1, a5, 0xa6);
+	vtype t3 = vlut3(a3, a4, t2, 0x27);
+	vtype t4 = vlut3(a3, a4, t2, 0xe4);
+	vtype t5 = vlut3(a1, a6, a2, 0xad);
+	vtype t6 = vlut3(a2, a3, t3, 0x7b);
+	vtype t7 = vlut3(t4, a2, a5, 0x69);
+	vtype t8 = vlut3(t5, t7, t1, 0xda);
+	vtype x1 = vlut3(t8, t3, a6, 0x69);
+	vxor(*out1, *out1, x1);
+	vtype t9 = vlut3(t6, a6, a1, 0x95);
+	vtype t10 = vlut3(x1, a1, t0, 0x29);
+	vtype t11 = vlut3(a5, t10, t9, 0xce);
+	vtype t12 = vlut3(a6, t7, t9, 0x9d);
+	*out2 = vlut3(*out2, t7, t9, 0x69);
+	vtype x4 = vlut3(t11, x1, t4, 0x69);
+	vxor(*out4, *out4, x4);
+	vtype t13 = vlut3(t7, x4, t12, 0x9a);
+	vtype x3 = vlut3(t13, t10, a5, 0x69);
+	vxor(*out3, *out3, x3);
+#elif 0 /* 22 gates by Sovyn Y. */
 	vtype t0  = vlut3( a5,  a4,  a1, 0x69);
 	vtype t1  = vlut3( a6,  a3,  a2, 0xc1);
 	vtype t2  = vlut3( a6,  a5,  a1, 0xc7);
@@ -114,6 +180,7 @@ s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t16 = vlut3( a2,  t3,  t9, 0xe2);
 	vtype t17 = vlut3( t4, t10, t15, 0x92);
 	vtype x3  = vlut3(t14, t16, t17, 0xf2);
+	XOROUT
 #else /* 24 gates by DeepLearningJohnDoe */
 	vtype xEEEEEEEE99999999 = vlut3(a1, a2, a6, 0x97);
 	vtype xFFFFEEEE66666666 = vlut3(a5, a6, xEEEEEEEE99999999, 0x67);
@@ -139,15 +206,39 @@ s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype xB1B1A9A9DCDC8787 = vlut3(xE5E5BABACDCDB0B0, xB1B1BBBBCCCCA5A5, xFFFFECECEEEEDDDD, 0x8D);
 	vtype xFFFFCCCCEEEE4444 = vlut3(a2, a5, xFFFFEEEE66666666, 0x2B);
 	vtype x4 = vlut3(a4, xB1B1A9A9DCDC8787, xFFFFCCCCEEEE4444, 0x6C);
-#endif
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 24 gates by Sovyn Y. */
+#if 1 /* 20 gates by hackingotter */
+	vtype t0 = vlut3(a5, a3, a4, 0xca);
+	vtype t1 = vlut3(t0, a2, a6, 0x96);
+	vtype t2 = vlut3(a6, a3, a4, 0x69);
+	vtype t3 = vlut3(t0, t1, a1, 0x54);
+	vtype t4 = vlut3(a5, a2, t1, 0x7e);
+	vtype t5 = vlut3(t2, t3, a5, 0x96);
+	vtype t6 = vlut3(t4, t2, t5, 0xbd);
+	vtype t7 = vlut3(t6, t1, a3, 0x9d);
+	vtype t8 = vlut3(a4, t4, a1, 0x6a);
+	vtype t9 = vlut3(t5, t6, t8, 0x18);
+	vtype t10 = vlut3(a2, t7, t1, 0x85);
+	vtype t11 = vlut3(t8, t1, t5, 0x01);
+	*out2 = vlut3(*out2, t7, t8, 0x69);
+	vtype t12 = vlut3(t10, t2, t7, 0x58);
+	vtype t13 = vlut3(t7, t10, t11, 0x97);
+	vtype x1 = vlut3(t5, t12, t8, 0x38);
+	vxor(*out1, *out1, x1);
+	vtype t14 = vlut3(t13, t5, t9, 0xb6);
+	vtype x3 = vlut3(t14, a1, t11, 0x9e);
+	vxor(*out3, *out3, x3);
+	vtype t15 = vlut3(a6, t9, t14, 0x8d);
+	vtype x4 = vlut3(t1, t15, a1, 0xd2);
+	vxor(*out4, *out4, x4);
+#elif 0 /* 24 gates by Sovyn Y. */
 	vtype t0  = vlut3( a5,  a3,  a1, 0x37);
 	vtype t1  = vlut3( a6,  a2,  t0, 0x96);
 	vtype t2  = vlut3( a6,  a5,  a4, 0x63);
@@ -172,6 +263,7 @@ s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t18 = vlut3( a5,  x4,  x2, 0x4e);
 	vtype t19 = vlut3( a2,  x1, t18, 0x96);
 	vtype x3  = vlut3(t16, t17, t19, 0xb8);
+	XOROUT
 #else /* 25 gates by DeepLearningJohnDoe */
 	vtype xA50FA50FA50FA50F = vlut3(a1, a3, a4, 0xC9);
 	vtype xF0F00F0FF0F0F0F0 = vlut3(a3, a5, a6, 0x4B);
@@ -198,15 +290,33 @@ s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype xF5555AF500A05FFF = vlut3(a5, xFAFAA50FFAFAA50F, xF0505A0505A5050F, 0xB9);
 	vtype x05A5AAF55AFA55A5 = vlut3(xF0505A05AA55AAFF, x0F0F0F0FA5A5A5A5, xF5555AF500A05FFF, 0x9B);
 	vtype x2 = vlut3(a2, x5FFFFF5FFFA0FFA0, x05A5AAF55AFA55A5, 0xA6);
-#endif
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 0 /* 17 gates by Sovyn Y. */
+#if 1 /* 15 gates by hackingotter */
+	vtype t0 = vlut3(a4, a3, a5, 0x42);
+	vtype t1 = vlut3(a1, a2, a3, 0xed);
+	vtype t2 = vlut3(a5, a1, t1, 0x28);
+	vtype t3 = vlut3(a2, a5, t0, 0x63);
+	vtype t4 = vlut3(t2, a4, t3, 0x69);
+	vtype t5 = vlut3(t0, t2, t1, 0x1d);
+	vtype t6 = vlut3(t5, a4, t0, 0x53);
+	vtype t7 = vlut3(t3, t6, a3, 0x69);
+	vtype t8 = vlut3(a2, a4, t4, 0x72);
+	vtype t9 = vlut3(t7, t8, a6, 0x39);
+	vtype t10 = vlut3(t4, a6, t5, 0xd2);
+	vtype x2 = vlut3(t5, t5, t9, 0x5a);
+	vxor(*out2, *out2, x2);
+	vtype x1 = vlut3(t7, a6, x2, 0x96);
+	vxor(*out1, *out1, x1);
+	*out4 = vlut3(*out4, t10, t9, 0x96);
+	*out3 = vlut3(*out3, x1, t10, 0x69);
+#elif 0 /* 17 gates by Sovyn Y. */
 	vtype t0  = vlut3( a5,  a4,  a1, 0xc9);
 	vtype t1  = vlut3( a3,  a2,  t0, 0x64);
 	vtype t2  = vlut3( a5,  a4,  a3, 0xdb);
@@ -224,7 +334,8 @@ s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype x2  = vlut3( a6,  t6, t12, 0x9c);
 	vtype x3  = vlut3( a6,  t3,  t9, 0xc6);
 	vtype x4  = vlut3( a6,  t3,  t9, 0x63);
-#elif 1 /* 17 gates by Roman Rusakov */
+	XOROUT
+#elif 0 /* 17 gates by Roman Rusakov */
 	vtype x55AAFF00 = vlut3(a1, a4, a5, 0x36);
 	vtype x00F00F00 = vlut3(a3, a4, a5, 0x24);
 	vtype x1926330C = vlut3(a2, a3, x55AAFF00, 0xA4);
@@ -242,6 +353,7 @@ s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype x56E9861E; vxor(x56E9861E, x37217F22, x61C8F93C);
 	vtype x1 = vlut3(a6, x56E9861E, x6A7935C8, 0x5C);
 	vtype x2 = vlut3(a6, x56E9861E, x6A7935C8, 0x35);
+	XOROUT
 #else /* 18 gates by DeepLearningJohnDoe */
 	vtype x55F055F055F055F0 = vlut3(a1, a3, a4, 0x72);
 	vtype xA500F5F0A500F5F0 = vlut3(a3, a5, x55F055F055F055F0, 0xAD);
@@ -261,15 +373,40 @@ s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype x2 = vlut3(a6, x3C90B3D63C90B3D6, x9586CA379586CA37, 0x6A);
 	vtype x1 = vlut3(a6, x3C90B3D63C90B3D6, x9586CA379586CA37, 0xA9);
 	vtype x3 = vlut3(a6, x61C8F93C61C8F93C, xB35C94A6B35C94A6, 0x56);
-#endif
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 23 gates by Sovyn Y. */
+#if 1 /* 21 gates by hackingotter */
+	vtype t0 = vlut3(a6, a4, a3, 0x56);
+	vtype t1 = vlut3(a2, a5, t0, 0xb6);
+	vtype t2 = vlut3(a4, t1, a1, 0x69);
+	vtype t3 = vlut3(a1, a5, a2, 0x0e);
+	vtype t4 = vlut3(t2, a4, a6, 0x45);
+	vtype t5 = vlut3(t3, a6, t2, 0x34);
+	vtype t6 = vlut3(a3, t5, t4, 0x36);
+	vtype x3 = vlut3(t2, a1, t6, 0xd2);
+	vxor(*out3, *out3, x3);
+	vtype t7 = vlut3(x3, a6, x3, 0x3c);
+	vtype t8 = vlut3(t1, a1, a2, 0x62);
+	vtype t9 = vlut3(t0, a5, t4, 0x72);
+	vtype t10 = vlut3(a2, t7, t9, 0xb7);
+	vtype t11 = vlut3(x3, a4, t2, 0xfe);
+	vtype t12 = vlut3(a5, a1, a3, 0xd6);
+	vtype t13 = vlut3(a4, t9, t12, 0x58);
+	vtype t14 = vlut3(t13, t11, a2, 0x79);
+	vtype t15 = vlut3(t5, t10, t0, 0x73);
+	vtype x4 = vlut3(t15, t8, a5, 0x96);
+	vxor(*out4, *out4, x4);
+	*out2 = vlut3(*out2, t14, a6, 0x96);
+	vtype t16 = vlut3(t7, t11, t13, 0x94);
+	vtype x1 = vlut3(x4, t15, t16, 0x56);
+	vxor(*out1, *out1, x1);
+#elif 0 /* 23 gates by Sovyn Y. */
 	vtype t0  = vlut3( a6,  a4,  a3, 0x46);
 	vtype t1  = vlut3( a5,  a1,  t0, 0xe9);
 	vtype t2  = vlut3( a6,  a2,  t1, 0x69);
@@ -293,6 +430,7 @@ s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t17 = vlut3( t0,  t1,  t2, 0x6b);
 	vtype t18 = vlut3( t8, t12, t17, 0x24);
 	vtype x4  = vlut3( x3, t16, t18, 0xb4);
+	XOROUT
 #else /* 25 gates by DeepLearningJohnDoe */
 	vtype xA0A0A0A0FFFFFFFF = vlut3(a1, a3, a6, 0xAB);
 	vtype xFFFF00005555FFFF = vlut3(a1, a5, a6, 0xB9);
@@ -319,15 +457,40 @@ s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype xA3A3505010101A1A = vlut3(a2, xA2A2FFFF2222FFFF, x36369C9CC1C1D6D6, 0x94);
 	vtype x7676C7C74F4FC7C7 = vlut3(a1, x2E2E6969A4A46363, xA3A3505010101A1A, 0xD9);
 	vtype x4 = vlut3(a4, x6C6CF2F229295D5D, x7676C7C74F4FC7C7, 0xC6);
-#endif
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 22 gates by Sovyn Y. */
+#if 1 /* 22 gates by hackingotter */
+	vtype t0 = vlut3(a3, a1, a5, 0x8e);
+	vtype t1 = vlut3(a2, a2, t0, 0x99);
+	vtype t2 = vlut3(a3, a5, t1, 0x6c);
+	vtype t3 = vlut3(a1, a1, t2, 0x99);
+	vtype t4 = vlut3(t1, a4, t3, 0xe2);
+	vtype t5 = vlut3(a5, t1, t3, 0x94);
+	vtype t6 = vlut3(t5, a4, a1, 0xca);
+	vtype x4 = vlut3(t6, t4, a6, 0x93);
+	vxor(*out4, *out4, x4);
+	vtype t7 = vlut3(x4, t3, a2, 0x20);
+	vtype t8 = vlut3(a5, t5, t7, 0x49);
+	vtype t9 = vlut3(t1, a5, t6, 0x75);
+	vtype t10 = vlut3(t7, a6, t9, 0x17);
+	vtype t11 = vlut3(a4, t8, t10, 0x69);
+	vtype t12 = vlut3(a6, t0, a2, 0x2d);
+	vtype t13 = vlut3(t3, x4, t12, 0x94);
+	vtype t14 = vlut3(a3, a4, t7, 0x41);
+	vtype t15 = vlut3(t13, x4, t9, 0xa1);
+	vtype t16 = vlut3(t14, t5, t11, 0xdf);
+	vtype t17 = vlut3(a4, t8, t16, 0x78);
+	*out3 = vlut3(*out3, a3, t11, 0x69);
+	*out1 = vlut3(*out1, t17, t12, 0x96);
+	vtype x2 = vlut3(t14, t15, t0, 0x96);
+	vxor(*out2, *out2, x2);
+#elif 0 /* 22 gates by Sovyn Y. */
 	vtype t0  = vlut3( a6,  a5,  a1, 0x36);
 	vtype t1  = vlut3( a4,  a3,  t0, 0x6c);
 	vtype t2  = vlut3( a2,  a1,  t0, 0x1e);
@@ -350,6 +513,7 @@ s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t16 = vlut3( t3,  t4,  x3, 0x6b);
 	vtype t17 = vlut3( t2, t10, t16, 0x96);
 	vtype x2  = vlut3( x1, t15, t17, 0x3a);
+	XOROUT
 #else /* 24 gates by DeepLearningJohnDoe */
 	vtype x5050F5F55050F5F5 = vlut3(a1, a3, a5, 0xB2);
 	vtype x6363C6C66363C6C6 = vlut3(a1, a2, x5050F5F55050F5F5, 0x66);
@@ -375,15 +539,40 @@ s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype xD6DE73F9D6DE73F9 = vlut3(a3, x6363C6C66363C6C6, x455D45DF455D45DF, 0x6B);
 	vtype x925E63E1965A63E1 = vlut3(x3A3A65653A3A6565, x6CA89C7869A49C79, xD6DE73F9D6DE73F9, 0xA2);
 	vtype x2 = vlut3(a6, x6CA89C7869A49C79, x925E63E1965A63E1, 0xCA);
-#endif
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 23 gates by Sovyn Y. */
+#if 1 /* 21 gates by hackingotter */
+	vtype t0 = vlut3(a5, a4, a1, 0x35);
+	vtype t1 = vlut3(a1, a3, a5, 0xa6);
+	vtype t2 = vlut3(a4, a1, a2, 0xce);
+	vtype t3 = vlut3(t0, t2, a3, 0x86);
+	vtype t4 = vlut3(a2, t1, t3, 0x34);
+	vtype t5 = vlut3(a6, t4, t3, 0xc9);
+	vtype x1 = vlut3(t2, a4, t5, 0x65);
+	vxor(*out1, *out1, x1);
+	vtype t6 = vlut3(x1, a6, a2, 0x63);
+	vtype t7 = vlut3(t6, t0, a4, 0xed);
+	vtype t8 = vlut3(a5, a4, t5, 0xe9);
+	vtype t9 = vlut3(a5, a4, t6, 0x6e);
+	vtype t10 = vlut3(a2, t7, a1, 0x69);
+	vtype t11 = vlut3(t10, t3, t8, 0x0d);
+	vtype t12 = vlut3(t7, t1, a6, 0x80);
+	vtype t13 = vlut3(t11, t6, a1, 0xc4);
+	vtype t14 = vlut3(a6, t11, a3, 0x69);
+	vtype t15 = vlut3(a5, a3, t10, 0x96);
+	vtype x2 = vlut3(a5, t14, t7, 0xd2);
+	vxor(*out2, *out2, x2);
+	vtype t16 = vlut3(t3, t9, t13, 0x36);
+	vtype x3 = vlut3(a4, t12, t15, 0x16);
+	vxor(*out3, *out3, x3);
+	*out4 = vlut3(*out4, t16, t5, 0x69);
+#elif 0 /* 23 gates by Sovyn Y. */
 	vtype t0  = vlut3( a5,  a4,  a2, 0x59);
 	vtype t1  = vlut3( a6,  a5,  a4, 0x49);
 	vtype t2  = vlut3( a3,  a1,  t1, 0x96);
@@ -407,6 +596,7 @@ s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t17 = vlut3( a6,  a4, t16, 0x8a);
 	vtype t18 = vlut3( a1,  t1,  t4, 0x0e);
 	vtype x2  = vlut3(t15, t17, t18, 0x4b);
+	XOROUT
 #else /* 24 gates by DeepLearningJohnDoe */
 	vtype x88AA88AA88AA88AA = vlut3(a1, a2, a4, 0x0B);
 	vtype xAAAAFF00AAAAFF00 = vlut3(a1, a4, a5, 0x27);
@@ -432,15 +622,37 @@ s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype xE3CF1FD5E3CF1FD5 = vlut3(x88AA88AA88AA88AA, x6A65956A6A65956A, xE96016B7E96016B7, 0x3E);
 	vtype x6776675B6776675B = vlut3(xADAFF8A5ADAFF8A5, x94E97A9494E97A94, xE3CF1FD5E3CF1FD5, 0x6B);
 	vtype x2 = vlut3(a6, xE96016B7E96016B7, x6776675B6776675B, 0xC6);
-#endif
 	XOROUT
+#endif
 }
 
 MAYBE_INLINE static void
 s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
     vtype * out1, vtype * out2, vtype * out3, vtype * out4)
 {
-#if 1 /* 23 gates by Sovyn Y. */
+#if 1 /* 18 gates by hackingotter */
+	vtype t0 = vlut3(a3, a5, a4, 0x65);
+	vtype t1 = vlut3(a2, a3, t0, 0x9c);
+	vtype t2 = vlut3(a2, a5, t1, 0x26);
+	vtype t3 = vlut3(a1, t0, t2, 0xc9);
+	vtype t4 = vlut3(t3, a5, t1, 0xa6);
+	vtype t5 = vlut3(a2, t3, a6, 0x96);
+	vtype t6 = vlut3(a6, t5, t4, 0x79);
+	vtype t7 = vlut3(a1, t4, t6, 0x69);
+	vtype t8 = vlut3(a6, a6, a1, 0x0a);
+	vtype t9 = vlut3(a2, t6, a5, 0x56);
+	vtype t10 = vlut3(t8, t9, a5, 0xd3);
+	vtype t11 = vlut3(a2, t9, t7, 0xd2);
+	*out3 = vlut3(*out3, t10, t7, 0x96);
+	vtype t12 = vlut3(a6, t4, t11, 0xc6);
+	vtype t13 = vlut3(t10, t12, t9, 0xde);
+	vtype x4 = vlut3(t7, t11, t12, 0x69);
+	vxor(*out4, *out4, x4);
+	vtype x2 = vlut3(t5, t13, a1, 0x86);
+	vxor(*out2, *out2, x2);
+	vtype x1 = vlut3(x2, t8, t12, 0x96);
+	vxor(*out1, *out1, x1);
+#elif 0 /* 23 gates by Sovyn Y. */
 	vtype t0  = vlut3( a5,  a4,  a3, 0x56);
 	vtype t1  = vlut3( a5,  a2,  t0, 0x1b);
 	vtype t2  = vlut3( a6,  a4,  t1, 0x96);
@@ -464,6 +676,7 @@ s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype t17 = vlut3( t3, t11, t13, 0xba);
 	vtype t18 = vlut3(t10,  x1, t17, 0x5b);
 	vtype x3  = vlut3(t11, t16, t18, 0x47);
+	XOROUT
 #else /* 23 gates by DeepLearningJohnDoe */
 	vtype xEEEE3333EEEE3333 = vlut3(a1, a2, a5, 0x9D);
 	vtype xBBBBBBBBBBBBBBBB = vlut3(a1, a1, a2, 0x83);
@@ -488,7 +701,8 @@ s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
 	vtype x9955EE559955EE55 = vlut3(a1, a4, x99DDEEEE99DDEEEE, 0xE2);
 	vtype x9D48FA949D48FA94 = vlut3(x3BF77B7B3BF77B7B, xBFEAEBBEBFEAEBBE, x9955EE559955EE55, 0x9C);
 	vtype x1 = vlut3(a6, xC729695AC729695A, x9D48FA949D48FA94, 0x39);
-#endif
 	XOROUT
-#undef XOROUT
+#endif
 }
+
+#undef XOROUT

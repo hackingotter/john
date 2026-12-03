@@ -1100,6 +1100,38 @@ static MAYBE_INLINE void DES_bs_finalize_keys_LM(void)
 #define kd				[0]
 #endif
 
+/*
+ * On AVX-512, running S1-S3 last in each LM round reduced register
+ * pressure and improved throughput in benchmarks.
+ */
+#define LM_FIRST_HALF_S1_S3() \
+	for_each_depth() \
+	s1(y(31, 0), y(0, 1), y(1, 2), \
+		y(2, 3), y(3, 4), y(4, 5), \
+		z(40), z(48), z(54), z(62)); \
+	for_each_depth() \
+	s2(y(3, 6), y(4, 7), y(5, 8), \
+		y(6, 9), y(7, 10), y(8, 11), \
+		z(44), z(59), z(33), z(49)); \
+	for_each_depth() \
+	s3(y(7, 12), y(8, 13), y(9, 14), \
+		y(10, 15), y(11, 16), y(12, 17), \
+		z(55), z(47), z(61), z(37));
+
+#define LM_SECOND_HALF_S1_S3() \
+	for_each_depth() \
+	s1(y(63, 48), y(32, 49), y(33, 50), \
+		y(34, 51), y(35, 52), y(36, 53), \
+		z(8), z(16), z(22), z(30)); \
+	for_each_depth() \
+	s2(y(35, 54), y(36, 55), y(37, 56), \
+		y(38, 57), y(39, 58), y(40, 59), \
+		z(12), z(27), z(1), z(17)); \
+	for_each_depth() \
+	s3(y(39, 60), y(40, 61), y(41, 62), \
+		y(42, 63), y(43, 64), y(44, 65), \
+		z(23), z(15), z(29), z(5));
+
 int DES_bs_crypt_LM(int *pcount, struct db_salt *salt)
 {
 	int keys_count = *pcount;
@@ -1149,18 +1181,9 @@ int DES_bs_crypt_LM(int *pcount, struct db_salt *salt)
 		rounds = 8;
 
 		do {
-			for_each_depth()
-			s1(y(31, 0), y(0, 1), y(1, 2),
-				y(2, 3), y(3, 4), y(4, 5),
-				z(40), z(48), z(54), z(62));
-			for_each_depth()
-			s2(y(3, 6), y(4, 7), y(5, 8),
-				y(6, 9), y(7, 10), y(8, 11),
-				z(44), z(59), z(33), z(49));
-			for_each_depth()
-			s3(y(7, 12), y(8, 13), y(9, 14),
-				y(10, 15), y(11, 16), y(12, 17),
-				z(55), z(47), z(61), z(37));
+#if DES_BS != 4
+			LM_FIRST_HALF_S1_S3()
+#endif
 			for_each_depth()
 			s4(y(11, 18), y(12, 19), y(13, 20),
 				y(14, 21), y(15, 22), y(16, 23),
@@ -1181,19 +1204,11 @@ int DES_bs_crypt_LM(int *pcount, struct db_salt *salt)
 			s8(y(27, 42), y(28, 43), y(29, 44),
 				y(30, 45), y(31, 46), y(0, 47),
 				z(36), z(58), z(46), z(52));
-
-			for_each_depth()
-			s1(y(63, 48), y(32, 49), y(33, 50),
-				y(34, 51), y(35, 52), y(36, 53),
-				z(8), z(16), z(22), z(30));
-			for_each_depth()
-			s2(y(35, 54), y(36, 55), y(37, 56),
-				y(38, 57), y(39, 58), y(40, 59),
-				z(12), z(27), z(1), z(17));
-			for_each_depth()
-			s3(y(39, 60), y(40, 61), y(41, 62),
-				y(42, 63), y(43, 64), y(44, 65),
-				z(23), z(15), z(29), z(5));
+#if DES_BS == 4
+			LM_FIRST_HALF_S1_S3()
+#else
+			LM_SECOND_HALF_S1_S3()
+#endif
 			for_each_depth()
 			s4(y(43, 66), y(44, 67), y(45, 68),
 				y(46, 69), y(47, 70), y(48, 71),
@@ -1214,6 +1229,9 @@ int DES_bs_crypt_LM(int *pcount, struct db_salt *salt)
 			s8(y(59, 90), y(60, 91), y(61, 92),
 				y(62, 93), y(63, 94), y(32, 95),
 				z(4), z(26), z(14), z(20));
+#if DES_BS == 4
+			LM_SECOND_HALF_S1_S3()
+#endif
 
 			k += 96;
 		} while (--rounds);
@@ -1288,6 +1306,9 @@ next_batch:
 
 	return keys_count;
 }
+
+#undef LM_FIRST_HALF_S1_S3
+#undef LM_SECOND_HALF_S1_S3
 
 /* Single DES encryption with no salt */
 
